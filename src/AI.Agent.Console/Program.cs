@@ -42,30 +42,43 @@ namespace AI.Agent.ConsoleApp
             //BuildMcpClient().GetAwaiter().GetResult();
             //OpenAIChat().GetAwaiter().GetResult();
 
+            
+    //        var rag = new Rag(openAiApiKey);
+    //        List<string> chunks = new() {"Python is a programming language",
+    //"Machine learning uses Python extensively",
+    //"Cats are popular pets",
+    //"Deep learning is a subset of machine learning" };
+    //        var res1 = rag.VectorSearch("Artificial Intelligence", chunks).GetAwaiter().GetResult() ;
+    //        foreach (var item in res1)
+    //        {
+    //            Console.WriteLine($"similarity => {item["similarity"]}, chunk => {item["chunk"]}");
+    //        }
             CallAgent().GetAwaiter().GetResult();
-            Console.WriteLine("Hello, World!");
         }
         private static async Task CallAgent()
         {
             IList<McpClientTool> mcpClientTools = await GetMcpClientTools();
             var tools = new List<BaseTool>();
-            var transportOptions = new StdioClientTransportOptions
-            {
-                Name = "Everything",
-                Command = "npx",
-                Arguments = ["-y", "tavily-mcp@latest"],
-                EnvironmentVariables = new Dictionary<string, string?>()
-                {
-                    ["TAVILY_API_KEY"] = Environment.GetEnvironmentVariable("TAVILY_API_KEY")
-                }
-            };
+            
             foreach (var item in mcpClientTools)
             {
                 tools.Add(new McpTool(item));
             }
             var client = new LlmClient("openrouter/free", Environment.GetEnvironmentVariable("OPEN_ROUTER_API_KEY"), new Uri("https://openrouter.ai/api/v1"));
-            var response = client.AskAsync("Who won 2025 Nobel Physics award").GetAwaiter().GetResult();
-            var agent = new Agent(client, "You are a helpful assistant.", tools);
+            //var response = client.AskAsync("Who won 2025 Nobel Physics award").GetAwaiter().GetResult();
+            var agent = new Agent(client, "You are a helpful assistant.", tools, sessionManager: new InMemorySessionManager());
+            //Without Session
+            var resp1 = await agent.Run("Hi! My name is Amit and I'm a software engineer.", sessionId: "");
+            var resp2 = await agent.Run("What's my name and what do I do?", sessionId: "");
+            Console.WriteLine(resp1.Output);
+            Console.WriteLine(resp2.Output);
+
+            //With Session
+            var resp3 = await agent.Run("Hi! My name is Alice and I'm a software engineer.", sessionId: "Amit_Session");
+            var resp4 = await agent.Run("What's my name and what do I do?", sessionId: "Amit_Session");
+            Console.WriteLine(resp3.Output);
+            Console.WriteLine(resp4.Output);
+
             var resp = await agent.Run("Who won 2025 Nobel Physics award");
             Console.WriteLine(resp.Output);
         }
