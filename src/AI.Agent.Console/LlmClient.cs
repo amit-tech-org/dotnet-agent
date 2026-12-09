@@ -21,6 +21,7 @@ namespace AI.Agent.ConsoleApp
             _client = endpoint is null
                 ? new ChatClient(model, new ApiKeyCredential(apiKey))
                 : new ChatClient(model, new ApiKeyCredential(apiKey), new OpenAIClientOptions { Endpoint = endpoint });
+            
         }
 
         public string Model { get; }
